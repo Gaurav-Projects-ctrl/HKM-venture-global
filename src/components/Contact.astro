@@ -1,5 +1,15 @@
 ---
-import { company, waLink } from '../data/site';
+import { useI18n } from '../i18n';
+const { lang, t, c } = useI18n(Astro);
+const { company, waLink } = c;
+// Product names as the sales team reads them in the enquiry email (always English)
+const productEn: Record<string, string> = {
+  pharmaceuticals: 'Healthcare & Pharmaceuticals',
+  'medical-supplies': 'Medical & Surgical Supplies',
+  chemicals: 'Chemicals',
+  'frozen-foods': 'Frozen Foods',
+  other: 'Other',
+};
 interface Props { product?: string; }
 const { product = '' } = Astro.props;
 ---
@@ -7,63 +17,61 @@ const { product = '' } = Astro.props;
   <div class="container">
     <div class="contact-grid">
       <div class="contact-left">
-        <span class="label contact-label">Contact</span>
+        <span class="label contact-label">{t.contact.label}</span>
         <div class="divider"></div>
-        <h2 class="contact-headline">Get in <em>Touch</em></h2>
-        <p class="contact-sub">
-          Reach out for a customised trade solution. Our team responds within 24 hours.
-        </p>
+        <h2 class="contact-headline" set:html={t.contact.headline} />
+        <p class="contact-sub">{t.contact.sub}</p>
 
         <dl class="contact-details">
           <div class="detail-row">
-            <dt class="label">Company</dt>
+            <dt class="label">{t.contact.company}</dt>
             <dd>{company.name}</dd>
           </div>
           <div class="detail-row">
-            <dt class="label">Office</dt>
+            <dt class="label">{t.contact.office}</dt>
             <dd>{company.address}</dd>
           </div>
           <div class="detail-row">
-            <dt class="label">Email</dt>
+            <dt class="label">{t.contact.email}</dt>
             <dd><a href={`mailto:${company.email}`}>{company.email}</a></dd>
           </div>
           <div class="detail-row">
-            <dt class="label">Phone / WhatsApp</dt>
+            <dt class="label">{t.contact.phone}</dt>
             <dd>
-              <a href={`tel:${company.phone.replace(/\s/g, '')}`}>{company.phone}</a>
-              <a class="wa-inline" href={waLink()} target="_blank" rel="noopener">Chat on WhatsApp →</a>
+              <a href={`tel:${company.phone.replace(/\s/g, '')}`} dir="ltr">{company.phone}</a>
+              <a class="wa-inline" href={waLink()} target="_blank" rel="noopener">{t.contact.chat}</a>
             </dd>
           </div>
           <div class="detail-row">
-            <dt class="label">Hours</dt>
+            <dt class="label">{t.contact.hours}</dt>
             <dd>{company.hours}</dd>
           </div>
         </dl>
       </div>
 
-      <form class="contact-form" id="contact-form" novalidate>
+      <form class="contact-form" id="contact-form" novalidate data-lang={lang} data-sending={t.common.sending} data-sent={t.contact.sent} data-failed={t.contact.failed} data-products={JSON.stringify(productEn)}>
         <input type="checkbox" name="botcheck" style="display:none;" />
         <div class="form-row two-col">
           <div class="form-group">
-            <label class="label" for="name">Full Name</label>
-            <input type="text" id="name" name="name" required placeholder="Your full name" />
+            <label class="label" for="name">{t.contact.fName}</label>
+            <input type="text" id="name" name="name" required placeholder={t.contact.fNamePh} />
           </div>
           <div class="form-group">
-            <label class="label" for="company">Company Name</label>
-            <input type="text" id="company" name="company" placeholder="Your company" />
+            <label class="label" for="company">{t.contact.fCompany}</label>
+            <input type="text" id="company" name="company" placeholder={t.contact.fCompanyPh} />
           </div>
         </div>
         <div class="form-row two-col">
           <div class="form-group">
-            <label class="label" for="email">Email Address</label>
+            <label class="label" for="email">{t.contact.fEmail}</label>
             <input type="email" id="email" name="email" required placeholder="you@company.com" />
           </div>
           <div class="form-group">
-            <label class="label" for="phone">Phone Number</label>
-            <div class="phone-row">
-              <select id="phone-code" name="phone_code" class="phone-code-select" aria-label="Country code">
+            <label class="label" for="phone">{t.contact.fPhone}</label>
+            <div class="phone-row" dir="ltr">
+              <select id="phone-code" name="phone_code" class="phone-code-select" aria-label={t.contact.countryCode}>
                 <option value="+91">🇮🇳 +91</option>
-                <optgroup label="Africa">
+                <optgroup label={t.contact.africa}>
                   <option value="+233" title="Ghana">🇬🇭 +233</option>
                   <option value="+234" title="Nigeria">🇳🇬 +234</option>
                   <option value="+225" title="Côte d'Ivoire">🇨🇮 +225</option>
@@ -98,7 +106,7 @@ const { product = '' } = Astro.props;
                   <option value="+213" title="Algeria">🇩🇿 +213</option>
                   <option value="+216" title="Tunisia">🇹🇳 +216</option>
                 </optgroup>
-                <optgroup label="Other countries">
+                <optgroup label={t.contact.otherCountries}>
                   <option value="+1">🇺🇸 +1</option>
                   <option value="+44">🇬🇧 +44</option>
                   <option value="+971">🇦🇪 +971</option>
@@ -135,23 +143,21 @@ const { product = '' } = Astro.props;
           </div>
         </div>
         <div class="form-group">
-          <label class="label" for="product">Product of Interest</label>
+          <label class="label" for="product">{t.contact.fProduct}</label>
           <select id="product" name="product">
-            <option value="" selected={!product}>Select a category</option>
-            <option value="pharmaceuticals" selected={product === 'pharmaceuticals'}>Healthcare & Pharmaceuticals</option>
-            <option value="medical-supplies" selected={product === 'medical-supplies'}>Medical & Surgical Supplies</option>
-            <option value="chemicals" selected={product === 'chemicals'}>Chemicals</option>
-            <option value="frozen-foods" selected={product === 'frozen-foods'}>Frozen Foods</option>
-            <option value="other">Other</option>
+            <option value="" selected={!product}>{t.contact.selectCategory}</option>
+            <option value="pharmaceuticals" selected={product === 'pharmaceuticals'}>{c.verticals[0].short}</option>
+            <option value="medical-supplies" selected={product === 'medical-supplies'}>{c.medicalSupplies.short}</option>
+            <option value="chemicals" selected={product === 'chemicals'}>{c.verticals[1].short}</option>
+            <option value="frozen-foods" selected={product === 'frozen-foods'}>{c.verticals[2].short}</option>
+            <option value="other">{t.contact.other}</option>
           </select>
         </div>
         <div class="form-group">
-          <label class="label" for="message">Message</label>
-          <textarea id="message" name="message" rows="5" placeholder="Tell us about your requirement…"></textarea>
+          <label class="label" for="message">{t.contact.fMessage}</label>
+          <textarea id="message" name="message" rows="5" placeholder={t.contact.fMessagePh}></textarea>
         </div>
-        <button type="submit" class="btn btn-dark form-submit">
-          Send Enquiry →
-        </button>
+        <button type="submit" class="btn btn-dark form-submit">{t.contact.submit}</button>
       </form>
     </div>
   </div>
@@ -322,12 +328,14 @@ const { product = '' } = Astro.props;
     const btn = form.querySelector('.form-submit') as HTMLButtonElement;
     if (!form.checkValidity()) { form.reportValidity(); return; }
 
-    btn.textContent = 'Sending…';
+    btn.textContent = form.dataset.sending || 'Sending…';
     btn.disabled = true;
 
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
     const productSel = form.querySelector('#product') as HTMLSelectElement;
-    const product = productSel.value ? productSel.selectedOptions[0].textContent!.trim() : '';
+    const productNames = JSON.parse(form.dataset.products || '{}') as Record<string, string>;
+    const product = productSel.value ? productNames[productSel.value] ?? productSel.selectedOptions[0].textContent!.trim() : '';
+    const pageLang = form.dataset.lang || 'en';
 
     // Hidden honeypot ticked → a bot; pretend success, send nothing
     const ok = data.botcheck ? true : await sendLead(
@@ -339,17 +347,18 @@ const { product = '' } = Astro.props;
         phone: data.phone ? `${data.phone_code} ${data.phone}` : '',
         product,
         message: data.message,
+        language: pageLang === 'en' ? '' : `Website language: ${pageLang.toUpperCase()}`,
       },
     );
 
     if (ok) {
       if (!data.botcheck) trackLead('quote', { product: productSel.value || 'general', page: location.pathname });
-      btn.textContent = 'Enquiry Sent ✓';
+      btn.textContent = form.dataset.sent || 'Enquiry Sent ✓';
       btn.style.background = 'var(--primary)';
       btn.style.color = '#fff';
       form.reset();
     } else {
-      btn.textContent = 'Failed — Try Again';
+      btn.textContent = form.dataset.failed || 'Failed — Try Again';
       btn.style.background = '#ba1a1a';
       btn.style.color = '#fff';
       btn.disabled = false;

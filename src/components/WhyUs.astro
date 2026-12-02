@@ -1,22 +1,7 @@
 ---
-const reasons = [
-  {
-    title: 'Sector Expertise',
-    body: 'Deep knowledge of chemical, pharma, and food trade regulations across global markets.',
-  },
-  {
-    title: 'Compliance First',
-    body: 'Every shipment meets the documentation and regulatory requirements of origin and destination countries.',
-  },
-  {
-    title: 'Reliable Supply Chain',
-    body: 'Vetted supplier network and strong logistics partnerships ensure no disruptions.',
-  },
-  {
-    title: 'Transparent Process',
-    body: 'Real-time updates from order confirmation to final delivery.',
-  },
-];
+import { useI18n } from '../i18n';
+const { t } = useI18n(Astro);
+const reasons = t.why.reasons;
 import SectionImage from './SectionImage.astro';
 ---
 
@@ -24,14 +9,11 @@ import SectionImage from './SectionImage.astro';
   <div class="container">
     <div class="why-inner">
       <div class="why-left stack-fill">
-        <span class="label why-label">Why Choose Us</span>
+        <span class="label why-label">{t.why.label}</span>
         <div class="divider"></div>
-        <h2 class="why-headline">Why Businesses<br/><em>Trust HKM</em></h2>
-        <p class="why-sub">
-          We are more than a logistics provider — we are your dedicated trade partner,
-          handling every step so you can focus on growing your business.
-        </p>
-        <SectionImage name="home-why" alt="Inspector checking goods against a clipboard checklist" fill class="why-img" />
+        <h2 class="why-headline" set:html={t.why.headline} />
+        <p class="why-sub">{t.why.sub}</p>
+        <SectionImage name="home-why" alt={t.why.imgAlt} fill class="why-img" />
       </div>
       <div class="why-right">
         {reasons.map((r, i) => (

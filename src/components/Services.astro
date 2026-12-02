@@ -1,101 +1,9 @@
 ---
-const services = [
-  {
-    num: '01',
-    title: 'Sourcing & Supplier Selection',
-    items: [
-      'Product and specification discussion',
-      'Manufacturer identification and shortlisting',
-      'Certification verification (WHO-GMP, ISO, HACCP, FSSAI and others)',
-      'In-person site visits and audits',
-      'Price negotiation with manufacturers',
-    ],
-  },
-  {
-    num: '02',
-    title: 'Third-Party Manufacturing',
-    items: [
-      'Manufacturing at selected certified partner facilities',
-      'Custom formulations and specifications',
-      'Private label and own-brand manufacturing',
-      'Custom packaging, labelling and artwork (in the language your market needs)',
-      'Minimum order and batch size planning',
-    ],
-  },
-  {
-    num: '03',
-    title: 'Samples & Product Development',
-    items: [
-      'Sample arrangement and dispatch',
-      'Sample testing against specification',
-      'Pre-production sample (golden sample) approval',
-    ],
-  },
-  {
-    num: '04',
-    title: 'Quality Assurance',
-    items: [
-      'In-process quality checks',
-      'Batch testing and COA for every batch',
-      'Pre-shipment inspection',
-      'Independent third-party inspection (SGS, Bureau Veritas, Intertek) on request',
-      'Batch-level traceability',
-    ],
-  },
-  {
-    num: '05',
-    title: 'Documentation & Compliance',
-    items: [
-      'Commercial invoice, packing list and bill of lading or air waybill',
-      'Certificate of Origin, COA, MSDS/SDS',
-      'COPP, GMP and manufacturer certificates for pharma',
-      'Export health certificate, EIC and Halal certificates for frozen food',
-      'Support with documents for product registration in the UAE and African countries',
-      'Compliance with Indian export regulations',
-    ],
-  },
-  {
-    num: '06',
-    title: 'Customs Clearance',
-    items: [
-      'Export customs clearance in India (shipping bill, port formalities, export duty and incentive documentation)',
-      'Preparation of the documents customs requires, such as HS code classification, valuation and Certificate of Origin',
-      'Pre-shipment checks against destination rules, such as pre-shipment inspection schemes (PVoC, SONCAP) where they apply',
-      'Follow-up with customs and agents on export-side queries to keep shipments moving',
-    ],
-  },
-  {
-    num: '07',
-    title: 'Export Management',
-    items: [
-      'Quotations with Incoterms (FOB, CFR, CIF)',
-      'Export pricing and costing',
-      'Export licences and registrations',
-      'Letter of credit and payment documentation support',
-    ],
-  },
-  {
-    num: '08',
-    title: 'Logistics & Freight',
-    items: [
-      'Air, sea and land freight',
-      'Container booking and consolidation (LCL and FCL)',
-      'Cold chain: reefer containers, temperature-controlled storage and transport, temperature records',
-      'Cargo insurance',
-      'Shipment tracking up to the destination port, in line with the agreed Incoterm',
-    ],
-  },
-];
-
+import { useI18n } from '../i18n';
+const { t } = useI18n(Astro);
+const services = t.services.list.map((s, i) => ({ ...s, num: String(i + 1).padStart(2, '0') }));
 // The order flow, shown as a chain under the services
-const flow = [
-  'Certified Manufacturing',
-  'Quality Assurance',
-  'Third-Party Certification (if needed)',
-  'Storage',
-  'Logistics',
-  'Customs Clearance',
-];
+const flow = t.services.flow;
 import SectionImage from './SectionImage.astro';
 import { hasImage } from '../lib/images';
 const svcImg = hasImage('home-services');
@@ -105,11 +13,11 @@ const svcImg = hasImage('home-services');
   <div class="container">
     <div class:list={['svc-top', { 'has-img': svcImg }]}>
       <div class="services-intro">
-        <span class="label svc-label">Services</span>
+        <span class="label svc-label">{t.services.label}</span>
         <div class="divider"></div>
-        <h2 class="svc-headline">End-to-End<br/><em>Trade Solutions</em></h2>
+        <h2 class="svc-headline" set:html={t.services.headline} />
       </div>
-      <SectionImage name="home-services" alt="Signing export documents at a port office with containers and cranes outside" ratio="16 / 9" />
+      <SectionImage name="home-services" alt={t.services.imgAlt} ratio="16 / 9" />
     </div>
 
     <div class="svc-grid">
@@ -128,7 +36,7 @@ const svcImg = hasImage('home-services');
     </div>
 
     <div class="svc-flow">
-      <span class="label svc-flow-label">How every order flows</span>
+      <span class="label svc-flow-label">{t.services.flowLabel}</span>
       <ol class="svc-flow-list">
         {flow.map((f, i) => (
           <li class="svc-flow-step">

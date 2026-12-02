@@ -1,9 +1,11 @@
 ---
+import { useI18n } from '../i18n';
+const { t } = useI18n(Astro);
 // Honest, verifiable figures only. `text` shows a fixed value instead of a counter.
 const stats: { num?: number; text?: string; suffix: string; label: string }[] = [
-  { num: 3,  suffix: '',  label: 'Core Industry Sectors' },
-  { num: 24, suffix: 'h', label: 'Enquiry Response Time' },
-  { num: 5000, suffix: '+', label: 'Products' },
+  { num: 3,  suffix: '',  label: t.stats.sectors },
+  { num: 24, suffix: 'h', label: t.stats.response },
+  { num: 5000, suffix: '+', label: t.stats.products },
 ];
 ---
 

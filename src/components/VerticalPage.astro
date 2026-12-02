@@ -9,7 +9,11 @@ import PageHeader from './PageHeader.astro';
 import CTA from './CTA.astro';
 import Contact from './Contact.astro';
 import Footer from './Footer.astro';
-import { verticals, waLink, type Vertical } from '../data/site';
+import type { Vertical } from '../data/site';
+import { useI18n, fill } from '../i18n';
+const { t, c, L } = useI18n(Astro);
+const { verticals, waLink } = c;
+const tv = t.vertical;
 import SectionImage from './SectionImage.astro';
 import SectionBg from './SectionBg.astro';
 import Certifications from './Certifications.astro';
@@ -40,7 +44,7 @@ const {
   others = verticals.filter((o) => o.slug !== v.slug),
   adLanding = false,
 } = Astro.props;
-const quoteWa = waLink(`Hello HKM Venture Global, I would like a quote for ${v.short.toLowerCase()}.`);
+const quoteWa = waLink(fill(t.wa.quote, { p: v.short.toLowerCase() }));
 // Photos: the page's own files (/public/images/<slug>-overview.jpg, /public/headers/<slug>-desktop.jpg …)
 // are used when present; otherwise each photo falls back to v.image (e.g. the pharmaceuticals photos).
 const own = v.slug;
@@ -48,18 +52,7 @@ const fb = v.image ?? v.slug;
 const sec = (part: string) => (hasImage(`${own}-${part}`) ? `${own}-${part}` : `${fb}-${part}`);
 const headerImg = hasHeader(own) ? own : fb;
 // Alt text describes what each photo actually shows. Add a line here when a new photo is added.
-const photoAlts: Record<string, string> = {
-  'pharmaceuticals-overview': 'Pharmacy shelves stocked with medicine bottles and boxed healthcare products',
-  'pharmaceuticals-work': 'Worker in protective clothing moving packed goods in a pharmaceutical warehouse',
-  'chemicals-overview': 'Laboratory scientist in safety goggles and mask working at a glass enclosure with lab mice',
-  'chemicals-work': 'Chemical storage tanks at an industrial terminal at dusk',
-  'frozen-foods-overview': 'Food technician in gloves checking sealed frozen pizzas on a packaging line',
-  'frozen-foods-work': 'Refrigerated truck being loaded with packed produce cartons and a temperature logger',
-  'medical-supplies-overview': 'Gloved hands holding a sealed sterile syringe pack, with IV bags and ampoules on a work table',
-  'medical-supplies-work': 'Gloved hands packing boxed face masks into a carton in a medical supplies warehouse',
-  'pharmaceutical-wholesale-overview': 'Gloved hands wrapping a medicine bottle in bubble wrap for shipment, with sealed cartons behind',
-  'pharmaceutical-wholesale-work': 'Warehouse worker scanning stock beside pallets of packed cartons on high racks',
-};
+const photoAlts = t.vertical.photoAlts;
 const altFor = (name: string, fallback: string) => photoAlts[name] ?? fallback;
 
 const faqSchema = {
@@ -77,12 +70,12 @@ const faqSchema = {
   <Nav />
   <main>
     <PageHeader
-      overline={`Category ${v.index} · Export from India`}
+      overline={fill(tv.overline, { n: v.index })}
       title={v.title}
       titleEm={v.titleEm}
       sub={v.heroSub}
-      crumbs={[{ label: 'Products', href: '/products' }, { label: crumb }]}
-      primaryLabel="Request a Quote"
+      crumbs={[{ label: t.common.products, href: L('/products') }, { label: crumb }]}
+      primaryLabel={t.common.requestQuote}
       primaryHref="#contact"
       image={headerImg}
     />
@@ -91,16 +84,16 @@ const faqSchema = {
     <section class="section-pad v-intro">
       <div class="container split-media split-media--img-right">
         <div class="split-media__img">
-          <SectionImage name={sec('overview')} alt={altFor(sec('overview'), `${v.short} — sourcing and quality checks`)} fill />
+          <SectionImage name={sec('overview')} alt={altFor(sec('overview'), fill(tv.altOverview, { p: v.short }))} fill />
         </div>
         <div class="split-media__text reveal">
-          <span class="label v-label">Overview</span>
+          <span class="label v-label">{tv.overview}</span>
           <div class="divider"></div>
-          <h2 class="v-h2 v-h2--spaced">Sourced with care.<br/><em>Shipped with proof.</em></h2>
+          <h2 class="v-h2 v-h2--spaced" set:html={tv.overviewH} />
           {v.intro.map((p) => <p class="v-body">{p}</p>)}
           {v.forms && (
             <div class="v-forms">
-              <span class="label v-mini">Dosage forms</span>
+              <span class="label v-mini">{tv.dosageForms}</span>
               <ul class="chips">
                 {v.forms.map((f) => <li>{f}</li>)}
               </ul>
@@ -114,9 +107,9 @@ const faqSchema = {
     <section class="section-pad v-range" id="range">
       <div class="container">
         <div class="v-head reveal">
-          <span class="label v-label">Product Range</span>
+          <span class="label v-label">{tv.range}</span>
           <div class="divider"></div>
-          <h2 class="v-h2">What we <em>supply</em></h2>
+          <h2 class="v-h2" set:html={tv.rangeH} />
         </div>
         <div class="range-grid">
           {v.groups.map((g, i) => (
@@ -127,17 +120,17 @@ const faqSchema = {
               <ul class="range-items">
                 {g.items.map((it) => <li>{it}</li>)}
               </ul>
-              {g.href && <a class="label range-link" href={g.href}>{g.linkLabel ?? 'See the full range'} →</a>}
+              {g.href && <a class="label range-link" href={L(g.href)}>{g.linkLabel ?? tv.seeFull} {t.common.arrow}</a>}
             </article>
           ))}
         </div>
         <div class="range-foot reveal">
           <p>{v.groupsNote}</p>
           <div class="range-btns">
-            <a class="btn btn-dark" href={waLink(`Hello HKM Venture Global, please share your full ${v.short} product list.`)} target="_blank" rel="noopener">
-              Request Full Product List
+            <a class="btn btn-dark" href={waLink(fill(t.wa.list, { p: v.short }))} target="_blank" rel="noopener">
+              {tv.requestList}
             </a>
-            <a class="btn btn-outline" href="#" data-brochure>Request Brochure</a>
+            <a class="btn btn-outline" href="#" data-brochure>{t.common.requestBrochure}</a>
           </div>
         </div>
       </div>
@@ -148,13 +141,13 @@ const faqSchema = {
       <section class="quote-band">
         <div class="container quote-band-inner">
           <div>
-            <span class="label quote-band-over">Importers &amp; distributors</span>
-            <h2 class="quote-band-title">Get a wholesale quote <em>within 24 hours</em></h2>
-            <p class="quote-band-sub">Send your product list, quantities and destination port. We reply with prices, MOQs, lead times and the documents available.</p>
+            <span class="label quote-band-over">{tv.bandOver}</span>
+            <h2 class="quote-band-title" set:html={tv.bandTitle} />
+            <p class="quote-band-sub">{tv.bandSub}</p>
           </div>
           <div class="quote-band-btns">
-            <a href="#contact" class="btn btn-gold">Request a Quote</a>
-            <a href={quoteWa} class="btn btn-ghost-gold" target="_blank" rel="noopener">WhatsApp Us</a>
+            <a href="#contact" class="btn btn-gold">{t.common.requestQuote}</a>
+            <a href={quoteWa} class="btn btn-ghost-gold" target="_blank" rel="noopener">{tv.whatsappUs}</a>
           </div>
         </div>
       </section>
@@ -164,13 +157,11 @@ const faqSchema = {
     <section class="section-pad v-offer">
       <div class="container v-offer-grid">
         <div class="reveal stack-fill">
-          <span class="label v-label gold">How We Work</span>
+          <span class="label v-label gold">{tv.how}</span>
           <div class="divider gold"></div>
-          <h2 class="v-h2 light">More than<br/><em>a supplier</em></h2>
-          <p class="v-body light">
-            We are new, so we ask you to judge us on how we work: the manufacturers we choose, the documents we provide and how quickly we answer.
-          </p>
-          <SectionImage name={sec('work')} alt={altFor(sec('work'), `${v.short} — storage and handling before export`)} fill class="v-fill-img" />
+          <h2 class="v-h2 light" set:html={tv.howH} />
+          <p class="v-body light">{tv.howBody}</p>
+          <SectionImage name={sec('work')} alt={altFor(sec('work'), fill(tv.altWork, { p: v.short }))} fill class="v-fill-img" />
         </div>
         <div class="offer-list">
           {v.services.map((s) => (
@@ -190,10 +181,10 @@ const faqSchema = {
     <section class="section-pad v-docs">
       <div class="container">
         <div class="v-head reveal">
-          <span class="label v-label">Documentation</span>
+          <span class="label v-label">{tv.docs}</span>
           <div class="divider"></div>
-          <h2 class="v-h2">Every document, <em>every shipment</em></h2>
-          <p class="v-body narrow">Paperwork is where imports get stuck. These documents come with your order as standard, so your registration, customs clearance and quality approvals move without delays.</p>
+          <h2 class="v-h2" set:html={tv.docsH} />
+          <p class="v-body narrow">{tv.docsBody}</p>
         </div>
         <div class="docs-grid">
           {v.documents.map((d) => (
@@ -213,11 +204,11 @@ const faqSchema = {
     <section class:list={['v-market', { 'has-img': hasImage(sec('market')) }]}>
       <SectionBg name={sec('market')} shade={0.7} />
       <div class="container v-market-inner reveal">
-        <span class="label v-label gold">Markets</span>
+        <span class="label v-label gold">{tv.markets}</span>
         <h2 class="v-market-title">{v.markets.title}</h2>
         <p class="v-market-body">{v.markets.body}</p>
         {v.markets.regions && (
-          <ul class="v-regions" aria-label="Target markets">
+          <ul class="v-regions" aria-label={tv.targetMarkets}>
             {v.markets.regions.map((r) => <li>{r}</li>)}
           </ul>
         )}
@@ -232,10 +223,10 @@ const faqSchema = {
     <section class="section-pad v-faq">
       <div class="container v-faq-grid">
         <div class="reveal">
-          <span class="label v-label">FAQ</span>
+          <span class="label v-label">{tv.faq}</span>
           <div class="divider"></div>
-          <h2 class="v-h2">Common <em>questions</em></h2>
-          <p class="v-body">Something else? <a href={waLink()} target="_blank" rel="noopener">Ask us on WhatsApp</a> — we reply within 24 hours.</p>
+          <h2 class="v-h2" set:html={tv.faqH} />
+          <p class="v-body" set:html={fill(tv.faqBody, { wa: waLink() })} />
         </div>
         <div class="faq-list">
           {v.faqs.map((f, i) => (
@@ -251,14 +242,14 @@ const faqSchema = {
     <!-- Other verticals -->
     <section class="v-others">
       <div class="container">
-        <span class="label v-label">Also From HKM</span>
+        <span class="label v-label">{tv.also}</span>
         <div class="others-grid">
           {others.map((o) => (
-            <a href={`/products/${o.slug}`} class="other-card">
+            <a href={L(`/products/${o.slug}`)} class="other-card">
               <span class="other-icon">{o.icon}</span>
               <span class="other-title">{o.short}</span>
               <span class="other-body">{o.cardBody}</span>
-              <span class="label other-link">Explore →</span>
+              <span class="label other-link">{tv.explore}</span>
             </a>
           ))}
         </div>
@@ -269,8 +260,8 @@ const faqSchema = {
     <Contact product={contactProduct} />
   </main>
   {adLanding && (
-    <div class="quote-bar" aria-label="Request a quote">
-      <a href="#contact" class="btn btn-gold">Request a Quote</a>
+    <div class="quote-bar" aria-label={tv.quoteBarAria}>
+      <a href="#contact" class="btn btn-gold">{t.common.requestQuote}</a>
       <a href={quoteWa} class="btn btn-ghost-gold" target="_blank" rel="noopener">WhatsApp</a>
     </div>
     <style is:inline>

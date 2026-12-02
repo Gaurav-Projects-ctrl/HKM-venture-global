@@ -1,0 +1,8 @@
+---
+import VerticalPage from '../../../components/VerticalPage.astro';
+import { langPaths, getLang } from '../../../i18n';
+import { getContent } from '../../../i18n/content';
+export const getStaticPaths = langPaths;
+const { medicalSupplies, verticals } = getContent(getLang(Astro.url));
+---
+<VerticalPage v={medicalSupplies} others={verticals} adLanding />

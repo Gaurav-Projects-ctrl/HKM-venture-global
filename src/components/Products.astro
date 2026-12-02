@@ -1,65 +1,26 @@
 ---
-const products = [
-  {
-    id: 'pharmaceuticals',
-    overline: 'Category 01',
-    title: 'Healthcare & Pharmaceuticals',
-    body: 'Handled under rigorous regulatory and quality control frameworks, ensuring every product meets international pharma standards.',
-    items: [
-      'Medical & Non-Medical Equipment',
-      'Surgical Equipment & Supplies',
-      'Finished Pharmaceutical Formulations',
-      'Generic Medicines',
-      'APIs & Pharmaceutical Intermediates',
-      'Nutraceuticals & Health Products',
-      'Pharmaceutical Extracts',
-    ],
-    icon: '✦',
-  },
-  {
-    id: 'chemicals',
-    overline: 'Category 02',
-    title: 'Chemicals',
-    body: 'Sourced from certified suppliers globally, meeting strict hazmat and industry compliance standards across every shipment.',
-    items: [
-      'Specialty Chemicals',
-      'Industrial Chemicals',
-      'Solvents',
-      'Chemical Raw Materials',
-      'Castor Derivatives',
-      'Essential Oils',
-      'Agrochemicals & Related Products',
-    ],
-    icon: '⬡',
-  },
-  {
-    id: 'frozen-foods',
-    overline: 'Category 03',
-    title: 'Frozen Foods',
-    body: 'Cold chain managed from origin to destination, preserving freshness and quality across every international delivery.',
-    items: [
-      'Packaged Indian Snacks',
-      'Frozen Vegetables',
-      'Seafood',
-      'Meat & Processed Food Products',
-      'Multicuisine Frozen Foods',
-    ],
-    icon: '◈',
-  },
-];
+import { useI18n, fill } from '../i18n';
+const { t, L } = useI18n(Astro);
+const ids = ['pharmaceuticals', 'chemicals', 'frozen-foods'];
+const icons = ['✦', '⬡', '◈'];
+const products = t.products.cards.map((card, i) => ({
+  ...card,
+  id: ids[i],
+  icon: icons[i],
+  overline: `${t.products.category} ${String(i + 1).padStart(2, '0')}`,
+}));
 ---
-
 <section id="products" class="products section-pad">
   <div class="container">
     <div class="products-header">
-      <span class="label products-label">What We Trade</span>
+      <span class="label products-label">{t.products.label}</span>
       <div class="divider"></div>
-      <h2 class="products-headline">Our Product <em>Categories</em></h2>
+      <h2 class="products-headline" set:html={t.products.headline} />
     </div>
 
     <!-- Letter scramble statement -->
-    <p class="scramble-text" data-text="MOVING GOODS ACROSS BORDERS WITH PRECISION AND TRUST">
-      MOVING GOODS ACROSS BORDERS WITH PRECISION AND TRUST
+    <p class="scramble-text" data-text={t.products.scramble}>
+      {t.products.scramble}
     </p>
 
     <div class="products-grid">
@@ -78,7 +39,7 @@ const products = [
                 <li class="card-item">{item}</li>
               ))}
             </ul>
-            <a href={`/products/${p.id}`} class="label card-link">Explore {p.title} →</a>
+            <a href={L(`/products/${p.id}`)} class="label card-link">{t.products.explore} {p.title} {t.common.arrow}</a>
           </div>
         </article>
       ))}
@@ -302,7 +263,9 @@ const products = [
   });
 
   // Letter scramble reveal
-  const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ·';
+  // Scramble alphabet follows the page language (Arabic: plain fade-in, letters must stay joined)
+  const docLang = document.documentElement.lang;
+  const CHARS = docLang === 'ru' ? 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ·' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ·';
   const scrambleEl = document.querySelector('.scramble-text') as HTMLElement;
   let scrambled = false;
 
@@ -311,6 +274,7 @@ const products = [
     start: 'top 80%',
     onEnter: () => {
       if (scrambled) return;
+      if (docLang === 'ar') { scrambled = true; scrambleEl.classList.add('revealed'); return; }
       scrambled = true;
       const original = scrambleEl.dataset.text ?? scrambleEl.textContent ?? '';
       let iter = 0;

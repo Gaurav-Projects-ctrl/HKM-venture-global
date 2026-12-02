@@ -21,12 +21,16 @@ const {
   sub,
   crumbs = [],
   showButtons = true,
-  primaryLabel = 'Request a Quote',
-  primaryHref = '/contact',
+  primaryLabel,
+  primaryHref,
   image,
   imagePosition = 'center',
 } = Astro.props;
 import { srcsets } from '../lib/images';
+import { useI18n } from '../i18n';
+const { t, L } = useI18n(Astro);
+const pLabel = primaryLabel ?? t.common.requestQuote;
+const pHref = primaryHref ?? L('/contact');
 const mob = image ? srcsets('headers', `${image}-mobile`) : { avif: '', webp: '' };
 const desk = image ? srcsets('headers', `${image}-desktop`) : { avif: '', webp: '' };
 const M = '(max-width: 768px)';
@@ -54,8 +58,8 @@ const M = '(max-width: 768px)';
   <div class="ph-glow"></div>
   <div class="container ph-inner">
     {crumbs.length > 0 && (
-      <nav class="ph-crumbs" aria-label="Breadcrumb">
-        <a href="/">Home</a>
+      <nav class="ph-crumbs" aria-label={t.common.breadcrumb}>
+        <a href={L('/')}>{t.common.home}</a>
         {crumbs.map((c) => (
           <>
             <span aria-hidden="true">/</span>
@@ -69,8 +73,8 @@ const M = '(max-width: 768px)';
     {sub && <p class="ph-sub">{sub}</p>}
     {showButtons && (
       <div class="ph-btns">
-        <a href={primaryHref} class="btn btn-gold">{primaryLabel}</a>
-        <a href="#" data-brochure class="btn btn-ghost-gold">Request Brochure</a>
+        <a href={pHref} class="btn btn-gold">{pLabel}</a>
+        <a href="#" data-brochure class="btn btn-ghost-gold">{t.common.requestBrochure}</a>
       </div>
     )}
   </div>
@@ -119,6 +123,9 @@ const M = '(max-width: 768px)';
       linear-gradient(0deg, rgba(8,7,6,0.65) 0%, rgba(8,7,6,0) 24%),
       linear-gradient(180deg, rgba(8,7,6,0.55) 0%, rgba(8,7,6,0) 20%);
   }
+  /* Right-to-left (Arabic): text sits on the right, so mirror the photo and its dark shading */
+  :global([dir='rtl']) .ph-media { transform: scaleX(-1); }
+  :global([dir='rtl']) .ph-glow { right: auto; left: -200px; }
   @keyframes ph-drift { to { transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) {
     .ph-media img { animation: none; transform: none; }

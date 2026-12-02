@@ -1,0 +1,7 @@
+---
+// AboutPage in French, Spanish, Arabic and Russian (/fr/, /es/, /ar/, /ru/)
+import AboutPage from '../../views/AboutPage.astro';
+import { langPaths } from '../../i18n';
+export const getStaticPaths = langPaths;
+---
+<AboutPage />

@@ -1,52 +1,51 @@
 ---
+import { useI18n, fill } from '../i18n';
+const { t } = useI18n(Astro);
+const b = t.brochure;
 ---
 <!--
   Brochure request pop-up. Any element with the attribute  data-brochure  opens it.
   The brochure is NOT on the website: the visitor's details are emailed to HKM (Web3Forms),
   and the sales team sends the brochure to them by email.
 -->
-<dialog id="brochure-modal" class="bro-modal" aria-labelledby="bro-title">
-  <button class="bro-close" type="button" aria-label="Close" data-bro-close>×</button>
+<dialog id="brochure-modal" class="bro-modal" aria-labelledby="bro-title" data-sending={t.common.sending} data-submit={b.submit} data-invalid={b.invalid} data-error={fill(b.error, { email: 'info@hkmventureglobal.com' })}>
+  <button class="bro-close" type="button" aria-label={b.closeAria} data-bro-close>×</button>
 
   <div class="bro-step" id="bro-step-form">
-    <span class="label bro-over">Company Brochure</span>
-    <h2 id="bro-title" class="bro-title">Request our <em>brochure</em></h2>
-    <p class="bro-sub">
-      Our products, quality standards and how we work. Share your details and our sales team will email the brochure to you.
-    </p>
+    <span class="label bro-over">{b.over}</span>
+    <h2 id="bro-title" class="bro-title" set:html={b.title} />
+    <p class="bro-sub">{b.sub}</p>
     <form id="brochure-form" class="bro-form" novalidate>
       <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off" />
       <label class="bro-field">
-        <span class="label">Full Name *</span>
-        <input type="text" name="name" required autocomplete="name" placeholder="Your name" />
+        <span class="label">{b.name}</span>
+        <input type="text" name="name" required autocomplete="name" placeholder={b.namePh} />
       </label>
       <div class="bro-row">
         <label class="bro-field">
-          <span class="label">Email *</span>
+          <span class="label">{b.email}</span>
           <input type="email" name="email" required autocomplete="email" placeholder="you@company.com" />
         </label>
         <label class="bro-field">
-          <span class="label">Contact Number *</span>
-          <input type="tel" name="phone" required autocomplete="tel" inputmode="tel" placeholder="+233 24 123 4567" />
+          <span class="label">{b.phone}</span>
+          <input type="tel" name="phone" required autocomplete="tel" inputmode="tel" dir="ltr" placeholder="+233 24 123 4567" />
         </label>
       </div>
       <label class="bro-field">
-        <span class="label">Company</span>
-        <input type="text" name="company" autocomplete="organization" placeholder="Your company (optional)" />
+        <span class="label">{b.company}</span>
+        <input type="text" name="company" autocomplete="organization" placeholder={b.companyPh} />
       </label>
       <p class="bro-error" id="bro-error" role="alert"></p>
-      <button type="submit" class="btn btn-dark bro-submit">Request Brochure</button>
+      <button type="submit" class="btn btn-dark bro-submit">{b.submit}</button>
     </form>
   </div>
 
   <div class="bro-step bro-done" id="bro-step-done" hidden>
     <span class="bro-tick" aria-hidden="true">✓</span>
-    <span class="label bro-over">Request received</span>
-    <h2 class="bro-title">Thank you, <em id="bro-done-name"></em></h2>
-    <p class="bro-sub">
-      Our sales team will email the brochure to <strong id="bro-done-email"></strong> shortly, usually within one working day.
-    </p>
-    <button type="button" class="btn btn-dark" data-bro-close>Close</button>
+    <span class="label bro-over">{b.received}</span>
+    <h2 class="bro-title">{b.thanks} <em id="bro-done-name"></em></h2>
+    <p class="bro-sub" set:html={b.doneSub} />
+    <button type="button" class="btn btn-dark" data-bro-close>{b.close}</button>
   </div>
 </dialog>
 
@@ -162,14 +161,14 @@
     const bad = checks.filter(([, ok]) => !ok).map(([el]) => el);
     bad.forEach((i) => i.classList.add('invalid'));
     if (bad.length) {
-      err.textContent = 'Please enter your name, a valid email address and a contact number with country code.';
+      err.textContent = modal.dataset.invalid || '';
       bad[0].focus();
       return;
     }
 
     const btn = form.querySelector('.bro-submit') as HTMLButtonElement;
     btn.disabled = true;
-    btn.textContent = 'Sending…';
+    btn.textContent = modal.dataset.sending || 'Sending…';
 
     const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
     // Honeypot ticked → a bot; show success, send nothing
@@ -180,12 +179,12 @@
         email: d.email,
         phone: d.phone,
         company: d.company,
-        message: 'Requested the company brochure. Please email the brochure to this contact.',
+        message: 'Requested the company brochure. Please email the brochure to this contact.' + (document.documentElement.lang !== 'en' ? ` Website language: ${document.documentElement.lang.toUpperCase()}.` : ''),
       },
     );
 
     btn.disabled = false;
-    btn.textContent = 'Request Brochure';
+    btn.textContent = modal.dataset.submit || 'Request Brochure';
     if (ok) {
       if (!d.botcheck) trackLead('brochure', { page: location.pathname });
       document.getElementById('bro-done-name')!.textContent = d.name.trim().split(/\s+/)[0] + '.';
@@ -193,7 +192,7 @@
       stepForm.hidden = true;
       stepDone.hidden = false;
     } else {
-      err.textContent = 'Sorry, your request could not be sent. Please try again, or email us at ' + EMAIL_TO + '.';
+      err.textContent = modal.dataset.error || EMAIL_TO;
     }
   });
 </script>

@@ -2,24 +2,20 @@
 interface Props { primaryHref?: string; }
 const { primaryHref = '#contact' } = Astro.props;
 import SectionBg from './SectionBg.astro';
+import { useI18n } from '../i18n';
+const { t } = useI18n(Astro);
 ---
 <section class="cta section-pad">
   <SectionBg name="home-cta" shade={0.46} />
   <div class="cta-ambient"></div>
   <div class="cta-ambient two"></div>
   <div class="container cta-inner">
-    <span class="label cta-overline">Ready to Trade Global?</span>
-    <h2 class="cta-headline">
-      Take Your Trade<br/>
-      <em>Global Today</em>
-    </h2>
-    <p class="cta-sub">
-      Get in touch with our team for a customised import or export solution.<br/>
-      We respond within 24 hours.
-    </p>
+    <span class="label cta-overline">{t.cta.overline}</span>
+    <h2 class="cta-headline" set:html={t.cta.headline} />
+    <p class="cta-sub" set:html={t.cta.sub} />
     <div class="cta-btns">
-      <a href={primaryHref} class="btn btn-gold">Contact Us Today</a>
-      <a href="#" data-brochure class="btn btn-ghost-gold">Request Brochure</a>
+      <a href={primaryHref} class="btn btn-gold">{t.cta.contact}</a>
+      <a href="#" data-brochure class="btn btn-ghost-gold">{t.common.requestBrochure}</a>
     </div>
   </div>
 </section>

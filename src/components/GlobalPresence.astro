@@ -4,7 +4,9 @@
  * the West & Central African markets HKM is expanding into.
  * Countries come from `presence` in src/data/site.ts; flags are drawn as inline SVG (no image downloads).
  */
-import { presence, registeredMarkets } from '../data/site';
+import { useI18n, fill } from '../i18n';
+const { lang, t, c } = useI18n(Astro);
+const { presence, registeredMarkets } = c;
 
 // Number of countries HKM exports to (shown in the heading and the stat box)
 const exportCount = '10+';
@@ -22,26 +24,24 @@ const flags: Record<string, { dir: 'h' | 'v'; colors: string[]; star?: boolean }
 const star = '15.00,6.60 15.79,8.91 18.23,8.95 16.28,10.42 17.00,12.75 15.00,11.35 13.00,12.75 13.72,10.42 11.77,8.95 14.21,8.91';
 
 const regions = [
-  { name: 'Expanding across West & Central Africa:', list: presence.map((p) => p.name) },
+  { name: t.presence.expanding, list: presence.map((p) => p.name) },
 ];
 
 const stats = [
-  { num: exportCount, label: 'Export countries', accent: true },
-  { num: '5000+', label: 'Products' },
-  { num: '3', label: 'Industry sectors' },
-  { num: '24h', label: 'Enquiry response' },
+  { num: exportCount, label: t.presence.statCountries, accent: true },
+  { num: '5000+', label: t.presence.statProducts },
+  { num: '3', label: t.presence.statSectors },
+  { num: '24h', label: t.presence.statResponse },
 ];
 ---
 <section class="gp section-pad" aria-labelledby="gp-title">
   <div class="container">
     <div class="gp-grid">
       <div class="gp-text reveal">
-        <span class="label gp-label">Global Export Network</span>
-        <h2 class="gp-title" id="gp-title">
-          Exporting to <span class="gp-accent">{exportCount} Countries</span><br/>Expanding Across West &amp; Central Africa
-        </h2>
+        <span class="label gp-label">{t.presence.label}</span>
+        <h2 class="gp-title" id="gp-title" set:html={fill(t.presence.title, { n: exportCount })} />
         <p class="gp-body">
-          Indian medicines, chemicals and foods sourced by HKM reach importers and distributors in {exportCount} countries — and we are now expanding across West and Central Africa.
+          {fill(t.presence.body, { n: exportCount })}
         </p>
         <ul class="gp-regions">
           {regions.map((r) => (
@@ -60,12 +60,12 @@ const stats = [
       </div>
     </div>
 
-    <ul class="gp-flags reveal" aria-label="West and Central African markets">
+    <ul class="gp-flags reveal" aria-label={t.presence.flagsLabel}>
       {presence.map((p) => {
         const f = flags[p.code];
         return (
           <li class="gp-flag">
-            <svg viewBox="0 0 30 20" width="54" height="36" role="img" aria-label={`Flag of ${p.name}`}>
+            <svg viewBox="0 0 30 20" width="54" height="36" role="img" aria-label={fill(t.presence.flagOf, { c: p.name })}>
               {f.colors.map((c, i) =>
                 f.dir === 'h'
                   ? <rect x="0" y={(i * 20) / 3} width="30" height={20 / 3 + 0.05} fill={c} />
@@ -80,14 +80,14 @@ const stats = [
     </ul>
 
     <div class="gp-markets reveal">
-      <h3 class="gp-markets-title">Countries Covered</h3>
-      <p class="gp-markets-sub">Registered markets by region</p>
+      <h3 class="gp-markets-title">{t.presence.marketsTitle}</h3>
+      <p class="gp-markets-sub">{t.presence.marketsSub}</p>
       <div class="gp-markets-grid">
         {registeredMarkets.map((r) => (
           <div class="gp-market" style={`--cols:${r.cols};--rows:${Math.ceil(r.countries.length / r.cols)}`}>
             <h4 class="label gp-market-region">{r.region} <span>({r.countries.length})</span></h4>
             <ul class="gp-market-list">
-              {[...r.countries].sort((a, b) => a.localeCompare(b)).map((c) => <li>{c}</li>)}
+              {[...r.countries].sort((a, b) => a.localeCompare(b, lang)).map((c) => <li>{c}</li>)}
             </ul>
           </div>
         ))}

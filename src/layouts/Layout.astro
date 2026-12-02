@@ -3,7 +3,9 @@ import '../styles/global.css';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 import BrochureModal from '../components/BrochureModal.astro';
 import { tracking } from '../data/tracking';
-import { company, founders } from '../data/site';
+import { useI18n, LANGS, OG_LOCALE, TRANSLATED_PATHS, stripLang, switchLang } from '../i18n';
+const { lang, rtl, t, c } = useI18n(Astro);
+const { company, founders } = c;
 
 interface Props {
   title?: string;
@@ -12,8 +14,8 @@ interface Props {
   noindex?: boolean;
 }
 const {
-  title = 'Pharma, Frozen Food & Chemical Exporter | HKM Venture Global',
-  description = 'Indian exporter of pharmaceuticals, medical supplies, frozen foods and chemicals from certified makers. Exporting to 10+ countries. Quotes in 24h.',
+  title = t.meta.homeTitle,
+  description = t.meta.homeDesc,
   noindex = false,
 } = Astro.props;
 const { googleTagId } = tracking;
@@ -25,8 +27,7 @@ const orgSchema = {
   name: company.name,
   url: 'https://hkmventureglobal.com/',
   logo: 'https://hkmventureglobal.com/logo.png',
-  description:
-    'Indian export company supplying pharmaceuticals, medical and surgical supplies, frozen foods and chemicals from certified manufacturers.',
+  description: t.meta.orgDescription,
   email: company.email,
   telephone: company.phone,
   address: {
@@ -42,7 +43,7 @@ const orgSchema = {
     contactType: 'sales',
     telephone: company.phone,
     email: company.email,
-    availableLanguage: ['English'],
+    availableLanguage: ['English', 'French', 'Spanish', 'Arabic', 'Russian'],
   },
   founder: founders.map((f) => ({
     '@type': 'Person',
@@ -53,10 +54,20 @@ const orgSchema = {
   })),
   sameAs: [company.linkedin],
 };
-const canonical = new URL(Astro.url.pathname, 'https://hkmventureglobal.com').href;
+const SITE = 'https://hkmventureglobal.com';
+const canonical = new URL(Astro.url.pathname, SITE).href;
+// hreflang alternates: only for pages that exist in every language
+const basePath = stripLang(Astro.url.pathname);
+const alternates = !noindex && TRANSLATED_PATHS.includes(basePath)
+  ? LANGS.map((l) => {
+      const p = switchLang(Astro.url.pathname, l);
+      return { lang: l, href: new URL(p === '/' || p.endsWith('/') ? p : `${p}/`, SITE).href };
+    })
+  : [];
+const enAlt = alternates.find((a) => a.lang === 'en');
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang} dir={rtl ? 'rtl' : 'ltr'}>
   <head>
     <meta charset="UTF-8" />
     {googleTagId && (
@@ -76,6 +87,9 @@ const canonical = new URL(Astro.url.pathname, 'https://hkmventureglobal.com').hr
     {noindex && <meta name="robots" content="noindex, follow" />}
     <title>{title}</title>
     <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    {enAlt && <link rel="alternate" hreflang="x-default" href={enAlt.href} />}
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="HKM Venture Global" />
     <meta property="og:title" content={title} />
@@ -84,7 +98,7 @@ const canonical = new URL(Astro.url.pathname, 'https://hkmventureglobal.com').hr
     <meta property="og:image" content="https://hkmventureglobal.com/og-image-square.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="1200" />
-    <meta property="og:image:alt" content="HKM Venture Global logo" />
+    <meta property="og:image:alt" content={t.meta.logoAlt} />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -101,6 +115,12 @@ const canonical = new URL(Astro.url.pathname, 'https://hkmventureglobal.com').hr
       href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@300;400;500;600&family=Montserrat:wght@500;600&display=swap"
       rel="stylesheet"
     />
+    {lang === 'ar' && (
+      <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap"
+        rel="stylesheet"
+      />
+    )}
     <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
     <script type="application/ld+json" is:inline>
     {

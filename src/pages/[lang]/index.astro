@@ -1,0 +1,7 @@
+---
+// HomePage in French, Spanish, Arabic and Russian (/fr/, /es/, /ar/, /ru/)
+import HomePage from '../../views/HomePage.astro';
+import { langPaths } from '../../i18n';
+export const getStaticPaths = langPaths;
+---
+<HomePage />

@@ -1,46 +1,35 @@
 ---
 import SectionImage from './SectionImage.astro';
+import { useI18n } from '../i18n';
+const { t, L } = useI18n(Astro);
 ---
 <section id="about" class="about section-pad">
   <div class="container">
     <div class="about-grid split-media">
       <div class="about-left split-media__img">
-        <SectionImage name="home-about" alt="Container ship crossing a world map — trade between India and global markets" fill />
+        <SectionImage name="home-about" alt={t.about.imgAlt} fill />
       </div>
       <div class="about-right split-media__text">
-        <span class="label about-label">About Us</span>
+        <span class="label about-label">{t.about.label}</span>
         <div class="divider"></div>
-        <h2 class="about-headline">Built for Global<br/>Trade. Rooted<br/>in <em>India.</em></h2>
-        <p class="about-body">
-          HKM Venture Global is an India-based sourcing, export, and third-party
-          manufacturing company that connects international buyers, importers, distributors,
-          and businesses with reliable Indian manufacturers. We operate across Healthcare
-          &amp; Pharmaceuticals, Chemicals, and Frozen Food, offering both direct sourcing
-          and customized third-party manufacturing solutions based on our clients' product,
-          quality, packaging, regulatory, and volume requirements.
-        </p>
-        <p class="about-body">
-          Our team understands the regulatory demands of each sector we operate in,
-          ensuring every shipment is compliant, on time, and handled with care. Whether
-          you are a manufacturer looking to source raw materials or a buyer seeking
-          reliable supply from international markets, HKM Venture Global is your
-          trusted partner.
-        </p>
+        <h2 class="about-headline" set:html={t.about.headline} />
+        <p class="about-body">{t.about.p1}</p>
+        <p class="about-body">{t.about.p2}</p>
         <div class="about-stats">
           <div class="a-stat">
             <span class="a-stat-num">3</span>
-            <span class="label a-stat-label">Core Industry Sectors</span>
+            <span class="label a-stat-label">{t.about.statSectors}</span>
           </div>
           <div class="a-stat">
             <span class="a-stat-num">24<sup>h</sup></span>
-            <span class="label a-stat-label">Enquiry Response</span>
+            <span class="label a-stat-label">{t.about.statResponse}</span>
           </div>
           <div class="a-stat">
             <span class="a-stat-num">5000<sup>+</sup></span>
-            <span class="label a-stat-label">Products</span>
+            <span class="label a-stat-label">{t.about.statProducts}</span>
           </div>
         </div>
-        <a href="/about" class="about-more">More about us &amp; our founders →</a>
+        <a href={L('/about')} class="about-more">{t.about.more}</a>
       </div>
     </div>
   </div>

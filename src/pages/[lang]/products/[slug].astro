@@ -1,0 +1,13 @@
+---
+import VerticalPage from '../../../components/VerticalPage.astro';
+import { OTHER_LANGS } from '../../../i18n';
+import { getContent } from '../../../i18n/content';
+import type { Vertical } from '../../../data/site';
+export function getStaticPaths() {
+  return OTHER_LANGS.flatMap((lang) =>
+    getContent(lang).verticals.map((v) => ({ params: { lang, slug: v.slug }, props: { v } })),
+  );
+}
+const { v } = Astro.props as { v: Vertical };
+---
+<VerticalPage v={v} showPresence={v.slug === 'pharmaceuticals'} />

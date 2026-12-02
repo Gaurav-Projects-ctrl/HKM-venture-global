@@ -1,34 +1,15 @@
 ---
-const steps = [
-  {
-    num: '01',
-    title: 'Inquiry',
-    body: 'Tell us what you need to import or export.',
-  },
-  {
-    num: '02',
-    title: 'Quotation & Sourcing',
-    body: 'We find the right suppliers and provide a competitive quote.',
-  },
-  {
-    num: '03',
-    title: 'Quality Check & Dispatch',
-    body: 'Pre-shipment inspection and full documentation handled.',
-  },
-  {
-    num: '04',
-    title: 'Delivery & Support',
-    body: 'Your cargo arrives on time, with post-shipment support if needed.',
-  },
-];
+import { useI18n } from '../i18n';
+const { t } = useI18n(Astro);
+const steps = t.process.steps.map((s, i) => ({ ...s, num: String(i + 1).padStart(2, '0') }));
 ---
 
 <section id="process" class="process section-pad">
   <div class="container">
     <div class="process-header">
-      <span class="label proc-label">Process</span>
+      <span class="label proc-label">{t.process.label}</span>
       <div class="divider"></div>
-      <h2 class="proc-headline">Simple Process.<br/><em>Reliable Results.</em></h2>
+      <h2 class="proc-headline" set:html={t.process.headline} />
     </div>
 
     <div class="proc-steps">

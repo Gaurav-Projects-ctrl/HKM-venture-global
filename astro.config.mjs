@@ -11,6 +11,11 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !notInSitemap.some((p) => new URL(page).pathname.replace(/\/$/, '') === p),
+      // Adds hreflang links between the language versions of each page
+      i18n: {
+        defaultLocale: 'en',
+        locales: { en: 'en', fr: 'fr', es: 'es', ar: 'ar', ru: 'ru' },
+      },
     }),
   ],
 });

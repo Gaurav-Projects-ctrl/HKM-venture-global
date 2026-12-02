@@ -1,0 +1,286 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CTA from '../components/CTA.astro';
+import Footer from '../components/Footer.astro';
+import SectionImage from '../components/SectionImage.astro';
+import SectionBg from '../components/SectionBg.astro';
+import { hasImage } from '../lib/images';
+const visionImg = hasImage('about-vision');
+const partnersImg = hasImage('about-partners');
+import Certifications from '../components/Certifications.astro';
+import { useI18n, fill } from '../i18n';
+const { lang, t, c, L } = useI18n(Astro);
+const { founders, verticals } = c;
+const ta = t.aboutPage;
+const certsFor: Record<number, { group: string; items: string[] }[]> = {
+  2: [
+    { group: ta.certGroupPharma, items: ['WHO-GMP', 'ISO 9001', 'HACCP', 'ISO 22000', 'FSSC 22000'] },
+    { group: ta.certGroupFood, items: ['FSSAI', 'Halal'] },
+  ],
+};
+const commitments = ta.commitments.map((cm, i) => ({ ...cm, certs: certsFor[i] }));
+const steps = ta.steps.map((st, i) => ({ ...st, certs: i === 0 ? ['ISO 9001', 'HACCP', 'ISO 22000', 'Halal', 'WHO-GMP'] : undefined }));
+const shorts = verticals.map((v) => v.short);
+const sectorList = shorts.slice(0, -1).join(', ') + ` ${ta.and} ` + shorts[shorts.length - 1];
+const initials = (name: string) =>
+  name.replace(/[\[\]]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+---
+<Layout title={t.meta.aboutTitle} description={t.meta.aboutDesc}>
+  <Nav />
+  <main>
+    <PageHeader
+      overline={ta.overline}
+      title={ta.title}
+      titleEm={ta.titleEm}
+      sub={ta.sub}
+      crumbs={[{ label: t.nav.aboutUs }]}
+      image="about"
+    />
+
+    <!-- Story -->
+    <section class="section-pad a-story">
+      <div class="container split-media">
+        <div class="split-media__img">
+          <SectionImage name="about-story" alt={ta.storyAlt} fill />
+        </div>
+        <div class="split-media__text reveal">
+          <span class="label a-label">{ta.whoLabel}</span>
+          <div class="divider"></div>
+          <h2 class="a-h2 a-h2--spaced" set:html={ta.whoH} />
+          <p class="a-body">{fill(ta.whoP1, { sectors: sectorList })}</p>
+          <p class="a-body">{ta.whoP2}</p>
+          <p class="a-body">{ta.whoP3}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mission / vision -->
+    <section class:list={['a-mv', { 'has-img': visionImg }]}>
+      <SectionBg name="about-vision" shade={0.74} />
+      <div class="container a-mv-grid">
+        <div class="mv reveal">
+          <span class="label">{ta.mission}</span>
+          <p>{ta.missionText}</p>
+        </div>
+        <div class="mv reveal">
+          <span class="label">{ta.vision}</span>
+          <p>{ta.visionText}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Commitments -->
+    <section class="section-pad a-commit">
+      <div class="container">
+        <div class="a-head reveal">
+          <span class="label a-label">{ta.commitLabel}</span>
+          <div class="divider"></div>
+          <h2 class="a-h2" set:html={ta.commitH} />
+        </div>
+        <div class="commit-grid">
+          {commitments.map((c, i) => (
+            <div class="commit reveal">
+              <span class="commit-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{c.title}</h3>
+              <p>{c.body}</p>
+              {c.certs && (
+                <div class="cert-groups">
+                  {c.certs.map((g) => (
+                    <div class="cert-group">
+                      <span class="label cert-group-label">{g.group}</span>
+                      <ul class="chips">{g.items.map((it) => <li>{it}</li>)}</ul>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Founders -->
+    <section class="section-pad a-founders" id="founders">
+      <div class="container">
+        <div class="a-head reveal">
+          <span class="label a-label gold">{ta.foundersLabel}</span>
+          <div class="divider gold"></div>
+          <h2 class="a-h2 light" set:html={ta.foundersH} />
+          <p class="a-body light">{ta.foundersBody}</p>
+        </div>
+        <div class="founder-grid">
+          {founders.map((f) => (
+            <article class="founder reveal">
+              <div class="founder-photo">
+                {f.photo
+                  ? <picture>
+                      <source srcset={f.photo.replace(/\.jpg$/, '.webp')} type="image/webp" />
+                      <img src={f.photo} alt={fill(ta.founderAlt, { name: f.name, role: f.role.split(' — ')[0] })} width="480" height="600" loading="lazy" decoding="async" />
+                    </picture>
+                  : <span class="founder-mono">{initials(f.name)}</span>}
+              </div>
+              <div class="founder-text">
+                <h3 class="founder-name">{f.name}</h3>
+                <span class="label founder-role">{f.role}</span>
+                <p class="founder-bio">{f.bio}</p>
+                {f.linkedin && (
+                  <a class="founder-li" href={f.linkedin} target="_blank" rel="noopener">LinkedIn {t.common.arrow}</a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Manufacturer selection -->
+    <section class="section-pad a-steps">
+      <div class="container">
+        <div class:list={['a-steps-top', { 'has-img': partnersImg }]}>
+          <div class="a-head reveal">
+            <span class="label a-label">{ta.partnerLabel}</span>
+            <div class="divider"></div>
+            <h2 class="a-h2" set:html={ta.partnerH} />
+          </div>
+          <SectionImage name="about-partners" alt={ta.partnerAlt} ratio="16 / 9" />
+        </div>
+        <div class="steps">
+          {steps.map((s, i) => (
+            <div class="step reveal">
+              <span class="step-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+              {s.certs && <ul class="chips">{s.certs.map((it) => <li>{it}</li>)}</ul>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <Certifications tone="muted" />
+
+    <CTA primaryHref={L('/contact')} />
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .a-label { color: var(--primary); display: block; margin-bottom: 20px; }
+  .a-label.gold { color: var(--hero-glow); }
+  .divider.gold { background: var(--hero-glow); opacity: 0.6; }
+  .a-h2 { font-size: clamp(34px, 4vw, 52px); line-height: 1.1; letter-spacing: -0.02em; color: var(--on-surface); }
+  .a-h2 em { font-style: italic; color: var(--primary); }
+  .a-h2.light { color: #f3f0ec; }
+  .a-h2.light em { color: var(--inverse-primary); }
+  .a-body { font-size: 16px; line-height: 1.8; color: var(--on-surface-variant); margin-bottom: 20px; }
+  .a-body.light { color: rgba(243,240,236,0.6); margin-top: 24px; max-width: 560px; }
+  .a-head { margin-bottom: 56px; }
+
+  .a-two { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+
+  .a-mv { background: var(--surface-low); border-top: 1px solid var(--outline-variant); border-bottom: 1px solid var(--outline-variant); }
+  .a-mv-grid { display: grid; grid-template-columns: 1fr 1fr; }
+  /* Mission & vision over a photo */
+  .a-mv.has-img { position: relative; overflow: hidden; background: var(--hero-bg); border-color: transparent; }
+  .a-mv.has-img .a-mv-grid { position: relative; z-index: 1; padding-top: 56px; padding-bottom: 56px; }
+  .a-mv.has-img .mv p { color: var(--hero-text); }
+  .a-mv.has-img .mv .label { color: var(--hero-glow, #e5c188); }
+  .a-mv.has-img .mv + .mv { border-left-color: rgba(229,193,136,0.25); }
+  .a-h2--spaced { margin-bottom: 32px; }
+  .a-steps-top.has-img { display: grid; grid-template-columns: 1fr 1.15fr; gap: 80px; align-items: center; margin-bottom: 64px; }
+  .a-steps-top.has-img .a-head { margin-bottom: 0; }
+  .mv { padding: 64px 48px 64px 0; }
+  .mv + .mv { padding-left: 48px; border-left: 1px solid var(--outline-variant); }
+  .mv .label { color: var(--primary); display: block; margin-bottom: 18px; }
+  .mv p { font-family: var(--font-display); font-size: clamp(22px, 2.2vw, 28px); line-height: 1.4; color: var(--on-surface); }
+
+  .commit-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--outline-variant); }
+  .commit { padding: 36px 32px 36px 0; border-bottom: 1px solid var(--outline-variant); }
+  .commit:not(:nth-child(3n+1)) { padding-left: 32px; border-left: 1px solid var(--outline-variant); }
+  .commit-num { font-family: var(--font-display); font-style: italic; font-size: 26px; color: var(--primary-container); }
+  .cert-groups { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+  .cert-group-label { display: block; color: var(--outline); font-size: 9px; margin-bottom: 8px; }
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .cert-group .chips { margin-top: 0; }
+  .chips li {
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em;
+    color: var(--primary); background: rgba(184,151,98,0.1);
+    border: 1px solid rgba(184,151,98,0.4); padding: 4px 10px; border-radius: 999px;
+  }
+  .commit h3 { font-size: 22px; margin: 10px 0 10px; color: var(--on-surface); line-height: 1.25; }
+  .commit p { font-size: 14px; line-height: 1.75; color: var(--on-surface-variant); }
+
+  .a-founders { background: var(--inverse-surface); }
+  /* Founder cards: photo beside text, cards share the row equally and match heights */
+  .founder-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 28px; }
+  .founder {
+    display: grid;
+    grid-template-columns: 168px 1fr;
+    gap: 28px;
+    align-items: stretch;
+    border: 1px solid rgba(229,193,136,0.14);
+    border-radius: 4px;
+    padding: 28px;
+    background: rgba(255,255,255,0.02);
+  }
+  .founder-photo {
+    aspect-ratio: 4 / 5;
+    align-self: start;
+    border-radius: 3px;
+    overflow: hidden;
+    background: linear-gradient(160deg, #3a3833, #24231f);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .founder-text { display: flex; flex-direction: column; min-width: 0; }
+  .founder-photo picture { width: 100%; height: 100%; display: block; }
+  .founder-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .founder-mono { font-family: var(--font-display); font-size: 48px; color: rgba(229,193,136,0.45); letter-spacing: 0.04em; }
+  .founder-name { font-size: 26px; color: #f3f0ec; margin-bottom: 8px; }
+  .founder-role { color: var(--inverse-primary); font-size: 9px; display: block; margin-bottom: 16px; line-height: 1.6; }
+  .founder-bio { font-size: 14px; line-height: 1.75; color: rgba(243,240,236,0.55); }
+  .founder-li { display: inline-block; align-self: flex-start; margin-top: auto; padding-top: 18px; font-size: 13px; color: var(--inverse-primary); text-decoration: none; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .step { border-top: 1px solid var(--primary-container); padding-top: 24px; }
+  .step-num { font-family: var(--font-display); font-style: italic; font-size: 30px; color: var(--primary-container); }
+  .step h3 { font-size: 21px; margin: 8px 0 10px; }
+  .step p { font-size: 14px; line-height: 1.7; color: var(--on-surface-variant); }
+
+  .a-reg { padding: 0 0 120px; }
+  .a-reg-inner {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 64px;
+    padding: 48px;
+    border: 1px solid var(--outline-variant);
+    border-radius: 4px;
+    background: var(--surface-low);
+  }
+  .a-reg-title { font-size: 34px; margin-bottom: 16px; }
+  .reg-list { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 32px; align-content: center; }
+  .reg dt { font-size: 9px; color: var(--outline); margin-bottom: 6px; }
+  .reg dd { font-size: 16px; color: var(--on-surface); }
+
+  @media (max-width: 1000px) {
+    .steps { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 900px) {
+    .a-two, .a-reg-inner { grid-template-columns: 1fr; gap: 40px; }
+    .a-mv-grid { grid-template-columns: 1fr; }
+    .a-steps-top.has-img { grid-template-columns: 1fr; gap: 36px; margin-bottom: 48px; }
+    .a-mv.has-img .mv + .mv { border-left: none; border-top: 1px solid rgba(229,193,136,0.25); }
+    .mv, .mv + .mv { padding: 44px 0; border-left: none; }
+    .mv + .mv { border-top: 1px solid var(--outline-variant); }
+    .commit-grid { grid-template-columns: 1fr 1fr; }
+    .commit, .commit:not(:nth-child(3n+1)) { padding: 32px 24px 32px 0; border-left: none; }
+    .commit:nth-child(even) { padding-left: 24px; border-left: 1px solid var(--outline-variant); }
+  }
+  @media (max-width: 640px) {
+    .commit-grid, .steps, .founder-grid, .reg-list { grid-template-columns: 1fr; }
+    .founder { grid-template-columns: 1fr; gap: 22px; padding: 24px; }
+    .founder-photo { width: 140px; }
+    .commit:nth-child(even) { padding-left: 0; border-left: none; }
+    .a-reg-inner { padding: 32px 24px; }
+    .a-reg { padding-bottom: 80px; }
+  }
+</style>

@@ -1,5 +1,7 @@
 ---
-import { company, verticals, waLink, medicalSupplies } from '../data/site';
+import { useI18n } from '../i18n';
+const { t, c, L } = useI18n(Astro);
+const { company, verticals, waLink, medicalSupplies } = c;
 const productPages = [verticals[0], medicalSupplies, ...verticals.slice(1)];
 const year = new Date().getFullYear();
 ---
@@ -9,50 +11,50 @@ const year = new Date().getFullYear();
       <div class="footer-brand">
         <span class="footer-logo">HKM</span>
         <span class="footer-logo-sub">Venture Global</span>
-        <p class="footer-tagline">Connecting Markets.<br/><em>Delivering Trust.</em></p>
+        <p class="footer-tagline" set:html={t.footer.tagline} />
         <address class="footer-contact">
           <span>{company.address}</span>
           <a href={`mailto:${company.email}`}>{company.email}</a>
-          <a href={`tel:${company.phone.replace(/\s/g, '')}`}>{company.phone}</a>
-          <a href={waLink()} target="_blank" rel="noopener">WhatsApp us →</a>
+          <a href={`tel:${company.phone.replace(/\s/g, '')}`} dir="ltr">{company.phone}</a>
+          <a href={waLink()} target="_blank" rel="noopener">{t.footer.whatsapp}</a>
         </address>
       </div>
       <nav class="footer-nav">
         <div class="footer-col">
-          <span class="label footer-col-title">Company</span>
+          <span class="label footer-col-title">{t.footer.company}</span>
           <ul>
-            <li><a href="/about">About Us</a></li>
-            <li><a href="/about#founders">Founding Members</a></li>
-            <li><a href="/#process">Our Process</a></li>
-            <li><a href="/contact">Contact</a></li>
-            <li><a href="#" data-brochure>Request Brochure</a></li>
+            <li><a href={L('/about')}>{t.footer.aboutUs}</a></li>
+            <li><a href={L('/about#founders')}>{t.footer.founders}</a></li>
+            <li><a href={L('/#process')}>{t.footer.process}</a></li>
+            <li><a href={L('/contact')}>{t.footer.contact}</a></li>
+            <li><a href="#" data-brochure>{t.common.requestBrochure}</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <span class="label footer-col-title">Products</span>
+          <span class="label footer-col-title">{t.footer.products}</span>
           <ul>
             {productPages.map((v) => (
-              <li><a href={`/products/${v.slug}`}>{v.short}</a></li>
+              <li><a href={L(`/products/${v.slug}`)}>{v.short}</a></li>
             ))}
-            <li><a href="/products">All Products</a></li>
+            <li><a href={L('/products')}>{t.footer.allProducts}</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <span class="label footer-col-title">Services</span>
+          <span class="label footer-col-title">{t.footer.services}</span>
           <ul>
-            <li><a href="/#services">Export Management</a></li>
-            <li><a href="/#services">Third-Party Manufacturing</a></li>
-            <li><a href="/#services">Customs Clearance</a></li>
-            <li><a href="/#services">Logistics & Freight</a></li>
+            <li><a href={L('/#services')}>{t.footer.svcExport}</a></li>
+            <li><a href={L('/#services')}>{t.footer.svcTpm}</a></li>
+            <li><a href={L('/#services')}>{t.footer.svcCustoms}</a></li>
+            <li><a href={L('/#services')}>{t.footer.svcLogistics}</a></li>
           </ul>
         </div>
       </nav>
     </div>
     <div class="footer-bottom">
-      <p class="footer-copy">© {year} HKM Venture Global. All Rights Reserved. | {company.city}</p>
+      <p class="footer-copy">© {year} HKM Venture Global. {t.footer.rights} | {company.city}</p>
       <div class="footer-legal">
-        <a href="/privacy-policy">Privacy Policy</a>
-        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/privacy-policy" hreflang="en">{t.footer.privacy}{t.footer.englishOnly}</a>
+        <a href="/terms" hreflang="en">{t.footer.terms}{t.footer.englishOnly}</a>
       </div>
     </div>
   </div>

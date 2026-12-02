@@ -1,4 +1,6 @@
 ---
+import { useI18n } from '../i18n';
+const { t, L } = useI18n(Astro);
 const TOTAL_FRAMES = 61;
 ---
 
@@ -10,16 +12,16 @@ const TOTAL_FRAMES = 61;
 
     <!-- Technical corner labels -->
     <div class="corner top-left">
-      <span class="label">IMPORT · EXPORT</span>
-      <span class="label">INDIA — GLOBAL</span>
+      <span class="label">{t.hero.cornerTL1}</span>
+      <span class="label">{t.hero.cornerTL2}</span>
     </div>
     <div class="corner bottom-left">
-      <span class="label">HEALTHCARE & PHARMACEUTICALS · CHEMICALS · FROZEN</span>
+      <span class="label">{t.hero.cornerBL}</span>
     </div>
     <div class="corner bottom-right">
       <div class="scroll-indicator">
         <div class="scroll-line"></div>
-        <span class="label">SCROLL</span>
+        <span class="label">{t.hero.scroll}</span>
       </div>
     </div>
 
@@ -28,49 +30,44 @@ const TOTAL_FRAMES = 61;
       <!-- The page's main heading (for Google) is the line above the slogan -->
       <h1 id="h-overline">
         <span class="label" style="color:#f5d99a;letter-spacing:0.2em;font-size:12px;opacity:1;">
-          Pharmaceutical, Frozen Food &amp; Chemical Exporter from India
+          {t.hero.h1}
         </span>
       </h1>
       <p class="hero-title">
-        <span class="h-line" id="h-line-1">We Move What</span>
-        <span class="h-line" id="h-line-2">the World <em>Needs.</em></span>
+        <span class="h-line" id="h-line-1">{t.hero.line1}</span>
+        <span class="h-line" id="h-line-2" set:html={t.hero.line2} />
       </p>
-      <p class="hero-sub" id="h-sub">
-        We connect international buyers with reliable Indian manufacturers
-        across pharmaceuticals &amp; healthcare, chemicals, and frozen foods —
-        providing sourcing, third-party manufacturing, quality assurance,
-        and end-to-end export execution at scale.
-      </p>
+      <p class="hero-sub" id="h-sub">{t.hero.sub}</p>
       <div class="hero-btns" id="h-btns">
-        <a href="#contact" class="btn btn-gold">Request a Quote</a>
-        <a href="/products" class="btn btn-ghost-gold">Explore Products</a>
+        <a href="#contact" class="btn btn-gold">{t.common.requestQuote}</a>
+        <a href={L('/products')} class="btn btn-ghost-gold">{t.hero.explore}</a>
       </div>
     </div>
 
     <!-- Mid-scroll tagline (fades in/out) -->
     <div class="hero-tagline" id="h-tagline">
-      <p>Connecting Markets.<br/><em>Delivering Trust.</em></p>
+      <p set:html={t.hero.tagline} />
     </div>
 
     <!-- End-of-scroll product panels -->
     <div class="hero-end-panel left" id="h-end-left">
       <div class="end-item">
-        <span class="label" style="color:var(--hero-glow);">Healthcare & Pharmaceuticals</span>
-        <p>WHO-GMP Sourced Generics</p>
+        <span class="label" style="color:var(--hero-glow);">{t.hero.end[0].label}</span>
+        <p>{t.hero.end[0].text}</p>
       </div>
       <div class="end-item">
-        <span class="label" style="color:var(--hero-glow);">Chemicals</span>
-        <p>Industrial &amp; Specialty</p>
+        <span class="label" style="color:var(--hero-glow);">{t.hero.end[1].label}</span>
+        <p>{t.hero.end[1].text}</p>
       </div>
     </div>
     <div class="hero-end-panel right" id="h-end-right">
       <div class="end-item">
-        <span class="label" style="color:var(--hero-glow);">Frozen Foods</span>
-        <p>Cold Chain Managed</p>
+        <span class="label" style="color:var(--hero-glow);">{t.hero.end[2].label}</span>
+        <p>{t.hero.end[2].text}</p>
       </div>
       <div class="end-item">
-        <span class="label" style="color:var(--hero-glow);">Focus Market</span>
-        <p>Ghana &amp; West Africa</p>
+        <span class="label" style="color:var(--hero-glow);">{t.hero.end[3].label}</span>
+        <p>{t.hero.end[3].text}</p>
       </div>
     </div>
 
