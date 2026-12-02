@@ -31,9 +31,10 @@ const orgSchema = {
   telephone: company.phone,
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'B-1104, Neptune Trion, Sarabhai Campus, Subhanpura',
+    streetAddress: '1104-B, Neptune Trion, Sarabhai Campus, Subhanpura',
     addressLocality: 'Vadodara',
     addressRegion: 'Gujarat',
+    postalCode: '390007',
     addressCountry: 'IN',
   },
   contactPoint: {
@@ -101,6 +102,31 @@ const canonical = new URL(Astro.url.pathname, 'https://hkmventureglobal.com').hr
       rel="stylesheet"
     />
     <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
+    <script type="application/ld+json" is:inline>
+    {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      "name": "HKM Venture Global",
+      "url": "https://hkmventureglobal.com/",
+      "logo": "https://hkmventureglobal.com/icon-512.png",
+      "image": "https://hkmventureglobal.com/og-image-square.jpg",
+      "description": "India-based sourcing, export and third-party manufacturing company for pharmaceuticals, chemicals and frozen food.",
+      "telephone": "+91-96017-10900",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "1104-B, Neptune Trion, Sarabhai Campus, Subhanpura",
+        "addressLocality": "Vadodara",
+        "addressRegion": "Gujarat",
+        "postalCode": "390007",
+        "addressCountry": "IN"
+      },
+      "openingHours": "Mo-Sa 09:00-18:00",
+      "sameAs": [
+        "https://maps.app.goo.gl/BEJ9qDnFakCM7yF79",
+        "https://www.linkedin.com/company/hkm-venture-global"
+      ]
+    }
+    </script>
   </head>
   <body>
     <slot />
