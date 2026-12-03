@@ -1,6 +1,6 @@
 ---
 import { useI18n, LANGS, LANG_NAMES, switchLang } from '../i18n';
-const { lang, t, c, L } = useI18n(Astro);
+const { lang, rtl, t, c, L } = useI18n(Astro);
 const { verticals, medicalSupplies } = c;
 // Medical & Surgical Supplies sits right after Healthcare & Pharmaceuticals
 const productPages = [verticals[0], medicalSupplies, ...verticals.slice(1)];
@@ -13,7 +13,9 @@ const isActive = (href: string) => {
 };
 const langLinks = LANGS.map((l) => ({ code: l, name: LANG_NAMES[l], href: switchLang(here, l) }));
 ---
-<nav id="main-nav" class="nav" data-open-label={t.nav.openMenu} data-close-label={t.nav.closeMenu}>
+<!-- The navbar keeps the same left-to-right layout in every language (Arabic included);
+     only the text inside the product dropdown reads right-to-left on Arabic pages. -->
+<nav id="main-nav" class="nav" dir="ltr" data-open-label={t.nav.openMenu} data-close-label={t.nav.closeMenu}>
   <div class="nav-inner">
     <a href={L('/')} class="nav-logo">
       <img src="/logo-white-nav.webp" width="94" height="40" alt="HKM Venture Global" class="nav-logo-img nav-logo-light" />
@@ -26,7 +28,7 @@ const langLinks = LANGS.map((l) => ({ code: l, name: LANG_NAMES[l], href: switch
           {t.nav.products} <span class="dd-caret" aria-hidden="true">▾</span>
         </a>
         <div class="dd-panel">
-          <div class="dd-inner">
+          <div class="dd-inner" dir={rtl ? 'rtl' : undefined}>
             {productPages.map((v) => (
               <a href={L(`/products/${v.slug}`)} class="dd-item">
                 <span class="dd-icon">{v.icon}</span>
