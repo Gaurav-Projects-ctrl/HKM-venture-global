@@ -1,0 +1,31 @@
+/* Fonts are served from the site itself (via @fontsource) instead of Google Fonts:
+   no extra connections to Google, no render-blocking third-party CSS, long browser caching.
+   Only the scripts the site uses are included: Latin (EN/FR/ES), Cyrillic (RU), Arabic (AR).
+   unicode-range means each browser downloads only the files a page actually needs. */
+@import '@fontsource/eb-garamond/latin-400.css';
+@import '@fontsource/eb-garamond/cyrillic-400.css';
+@import '@fontsource/eb-garamond/latin-500.css';
+@import '@fontsource/eb-garamond/cyrillic-500.css';
+@import '@fontsource/eb-garamond/latin-400-italic.css';
+@import '@fontsource/eb-garamond/cyrillic-400-italic.css';
+@import '@fontsource/eb-garamond/latin-500-italic.css';
+@import '@fontsource/eb-garamond/cyrillic-500-italic.css';
+@import '@fontsource/manrope/latin-300.css';
+@import '@fontsource/manrope/cyrillic-300.css';
+@import '@fontsource/manrope/latin-400.css';
+@import '@fontsource/manrope/cyrillic-400.css';
+@import '@fontsource/manrope/latin-500.css';
+@import '@fontsource/manrope/cyrillic-500.css';
+@import '@fontsource/manrope/latin-600.css';
+@import '@fontsource/manrope/cyrillic-600.css';
+@import '@fontsource/montserrat/latin-500.css';
+@import '@fontsource/montserrat/cyrillic-500.css';
+@import '@fontsource/montserrat/latin-600.css';
+@import '@fontsource/montserrat/cyrillic-600.css';
+@import '@fontsource/noto-naskh-arabic/arabic-400.css';
+@import '@fontsource/noto-naskh-arabic/arabic-500.css';
+@import '@fontsource/noto-naskh-arabic/arabic-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-300.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';

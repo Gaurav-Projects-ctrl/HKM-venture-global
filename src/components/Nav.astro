@@ -18,8 +18,8 @@ const langLinks = LANGS.map((l) => ({ code: l, name: LANG_NAMES[l], href: switch
 <nav id="main-nav" class="nav" dir="ltr" data-open-label={t.nav.openMenu} data-close-label={t.nav.closeMenu}>
   <div class="nav-inner">
     <a href={L('/')} class="nav-logo">
-      <img src="/logo-white-nav.webp" width="94" height="40" alt="HKM Venture Global" class="nav-logo-img nav-logo-light" />
-      <img src="/logo-nav.webp" width="94" height="40" alt="HKM Venture Global" class="nav-logo-img nav-logo-dark" />
+      <img src="/logo-white-nav-94.webp" srcset="/logo-white-nav-94.webp 1x, /logo-white-nav-188.webp 2x, /logo-white-nav.webp 3x" width="94" height="40" alt="HKM Venture Global" class="nav-logo-img nav-logo-light" />
+      <img src="/logo-nav-94.webp" srcset="/logo-nav-94.webp 1x, /logo-nav-188.webp 2x, /logo-nav.webp 3x" width="94" height="40" alt="HKM Venture Global" class="nav-logo-img nav-logo-dark" />
     </a>
     <ul class="nav-links">
       <li><a href={L('/about')} class:list={{ active: isActive('/about') }}>{t.nav.about}</a></li>
