@@ -75,10 +75,17 @@ const enAlt = alternates.find((a) => a.lang === 'en');
       <Fragment>
         <!-- Google tag (Google Ads / Tag Manager) -->
         <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${googleTagId}`}></script>
-        <script is:inline>
+        <!-- Google Ads tag: lets Google Ads see the site and receive the lead conversions
+             sent by src/lib/track.ts (quote, brochure, WhatsApp, phone) -->
+        {tracking.adsConversionId && (
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${tracking.adsConversionId}`}></script>
+        )}
+        <script is:inline define:vars={{ adsId: tracking.adsConversionId }}>
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
+          window.gtag = gtag;
           gtag('js', new Date());
+          if (adsId) gtag('config', adsId);
         </script>
       </Fragment>
     )}
