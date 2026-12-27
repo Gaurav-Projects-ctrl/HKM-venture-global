@@ -10,7 +10,10 @@
 //  sends the dataLayer event (lead_quote, lead_brochure, lead_whatsapp, lead_phone).
 // ─────────────────────────────────────────────────────────────
 export const tracking = {
-  googleTagId: 'GTM-NPTW3MDN',
+  // Tag Manager container. Empty = not loaded. GTM-NPTW3MDN was removed in Dec 2026
+  // because no HKM login could access it. To use GTM again, create a container under
+  // an HKM-owned Google account and put its ID here.
+  googleTagId: '',
   adsConversionId: 'AW-18584118147',
   adsConversionLabels: {
     quote: 'Lgc1CNiA7r0dEIPHzJ1F', // "Request a quote" form sent

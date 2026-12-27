@@ -71,10 +71,12 @@ const enAlt = alternates.find((a) => a.lang === 'en');
 <html lang={lang} dir={rtl ? 'rtl' : 'ltr'}>
   <head>
     <meta charset="UTF-8" />
-    {googleTagId && (
+    {(googleTagId || tracking.adsConversionId) && (
       <Fragment>
-        <!-- Google tag (Google Ads / Tag Manager) -->
-        <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${googleTagId}`}></script>
+        <!-- Google Tag Manager: only loaded when a container ID is set in src/data/tracking.ts -->
+        {googleTagId && (
+          <script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${googleTagId}`}></script>
+        )}
         <!-- Google Ads tag: lets Google Ads see the site and receive the lead conversions
              sent by src/lib/track.ts (quote, brochure, WhatsApp, phone) -->
         {tracking.adsConversionId && (
